@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Register</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            overflow: hidden;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #2575fc;
+            box-shadow: 0 0 0 2px rgba(37, 117, 252, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+        }
+        
+        .switch-form {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        
+        .switch-form a {
+            color: #2575fc;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .switch-form a:hover {
+            text-decoration: underline;
+        }
+        
+        .message {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* Django CSRF token style */
+        .csrf-token {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div class="form-container" id="login-form">
+            <h2>Login</h2>
+            
+            <form method="POST" action="{% url 'login_user' %}">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" 
+                           id="login-username" 
+                           name="username" 
+                           required 
+                           placeholder="Enter your username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" 
+                           id="login-password" 
+                           name="password" 
+                           required 
+                           placeholder="Enter your password">
+                </div>
+                
+                <button type="submit" class="btn">Login</button>
+            </form>
+            
+            <div class="switch-form">
+                Don't have an account? <a href="#register" onclick="showRegister()">Register here</a>
+            </div>
+        </div>
+        
+        <!-- Register Form (initially hidden) -->
+        <div class="form-container hidden" id="register-form">
+            <h2>Register</h2>
+            
+            <form method="POST" action="{% url 'register' %}">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="register-username">Username</label>
+                    <input type="text" 
+                           id="register-username" 
+                           name="username" 
+                           required 
+                           placeholder="Choose a username"
+                           minlength="3"
+                           maxlength="30">
+                    
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-email">Email Address</label>
+                    <input type="email" 
+                           id="register-email" 
+                           name="email" 
+                           required 
+                           placeholder="Enter your email">
+                    
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-password1">Password</label>
+                    <input type="password" 
+                           id="register-password1" 
+                           name="password1" 
+                           required 
+                           placeholder="Create a password"
+                           minlength="4">
+                   
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-password2">Confirm Password</label>
+                    <input type="password" 
+                           id="register-password2" 
+                           name="password" 
+                           required 
+                           placeholder="Confirm your password">
+                    
+                </div>
+                
+
+                <button type="submit" class="btn">Create Account</button>
+            </form>
+            
+            <div class="switch-form">
+                Already have an account? <a href="#login" onclick="showLogin()">Login here</a>
+            </div>
+        </div>
+       {% if error %} 
+        <div class="container"><p class="switch-form" style="color:red;">{{error}}</p></div>
+        {% endif %}
+    </div>
+
+    <script>
+        
+        function showRegister() {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('register-form').classList.remove('hidden');
+        }
+        
+        function showLogin() {
+            document.getElementById('register-form').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+        }
+        
+        // Check URL hash to show correct form
+        window.addEventListener('DOMContentLoaded', function() {
+            if (window.location.hash === '#register') {
+                showRegister();
+            }
+        });
+    </script>
+</body>
+</html>
